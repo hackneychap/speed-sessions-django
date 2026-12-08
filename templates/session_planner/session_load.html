@@ -1,0 +1,52 @@
+{% extends 'workouts/base.html' %}
+
+{% block content %}
+<div class="mx-auto py-6 px-4 max-w-[1000px]">
+    <div class="mb-8">
+        <div class="text-black font-black uppercase text-[10px] tracking-widest mb-2">{{ community.name }}</div>
+        <h1 class="text-4xl font-black text-black italic uppercase tracking-tighter">Training Load</h1>
+    </div>
+
+    {% include 'session_planner/partials/_agenda_tabs.html' %}
+
+    <div class="border-2 border-black px-3 py-6 mb-8 text-black">
+        <div class="font-black uppercase tracking-widest text-xs mb-2">ROLLING FOUR-WEEK TSS</div>
+        <div class="w-full overflow-x-auto">{{ charts.tss|safe }}</div>
+        <div class="mt-4">
+            {% for group in load.groups %}
+                <div class="flex gap-2 items-center text-xs mb-2">
+                    <svg width="40" height="10" viewBox="0 0 40 10" aria-hidden="true" focusable="false">
+                        <line x1="0" y1="5" x2="40" y2="5" stroke="#000" stroke-width="2" stroke-dasharray="{% cycle 'none' '6 4' '2 3' %}" />
+                        {% if group.marker == 'square' %}<rect x="17" y="2" width="6" height="6" fill="#000" />{% elif group.marker == 'triangle' %}<polygon points="20,1 17,8 23,8" fill="#000" />{% else %}<circle cx="20" cy="5" r="3" fill="#000" />{% endif %}
+                    </svg>
+                    <span class="font-black uppercase">{{ group.group }}</span>
+                    <span class="font-mono">avg {{ group.average_tss|floatformat:1 }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if load.first_run %}
+        <div class="py-6 text-center border-2 border-dashed border-black mb-8">
+            <p class="text-black font-black uppercase tracking-widest mb-2">ONE TUESDAY IS NOT A TREND</p>
+            <p class="text-black text-sm">The sheet fills in as weeks accumulate. Four weeks makes a shape.</p>
+        </div>
+    {% else %}
+        <p class="text-black text-sm mb-8">Weekly TSS as bars. Rolling four-week total as a line. A missed week is a notch, not a gap.</p>
+
+        <div class="border-2 border-black px-3 py-6 mb-8 text-black">
+            <div class="font-black uppercase tracking-widest text-xs mb-2">DISTANCE — km per week</div>
+            <div class="w-full overflow-x-auto">{{ charts.km|safe }}</div>
+        </div>
+
+        <div class="border-2 border-black px-3 py-6 mb-8 text-black">
+            <div class="font-black uppercase tracking-widest text-xs mb-2">MINUTES — active time per week</div>
+            <div class="w-full overflow-x-auto">{{ charts.minutes|safe }}</div>
+        </div>
+    {% endif %}
+
+    <div class="border-2 border-dashed border-black px-3 py-6 mt-4 text-black">
+        <p class="text-xs font-black uppercase tracking-widest">PLANNED LOAD — nothing here records attendance. A rained-off session still counts.</p>
+    </div>
+</div>
+{% endblock %}
