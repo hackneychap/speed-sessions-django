@@ -121,6 +121,10 @@ def load_chart(groups, weeks, *, metric="tss", width=760, height=240, title="", 
                 f'<line x1="{PAD_LEFT}" y1="{_n(y_avg)}" x2="{PAD_LEFT + plot_w}" '
                 f'y2="{_n(y_avg)}" stroke="#000" stroke-dasharray="1 3" />'
             )
+            # The dotted rules share one dash, so tie each to its group with the
+            # group's own marker at the right edge — otherwise three identical
+            # dashed rules can only be told apart by height.
+            parts.append(_marker(group.marker, PAD_LEFT + plot_w - 6, y_avg))
             points = []
             for week_index, value in enumerate(group.rolling4_tss):
                 points.append(f"{_n(x_at(week_index))},{_n(y_at(value))}")

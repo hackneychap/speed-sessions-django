@@ -142,6 +142,27 @@ def test_group_name_is_escaped_in_text_nodes():
     assert name in titles
 
 
+def test_each_group_average_rule_is_marked_with_its_own_glyph():
+    """Three dotted average rules share one dash; the marker ties each to its group."""
+    weeks = _weeks([True, True, True])
+    groups = (
+        _group("Group A", "circle", [10, 20, 30]),
+        _group("Group B", "square", [5, 15, 25]),
+        _group("Group C", "triangle", [1, 2, 3]),
+    )
+
+    root = _parse(load_chart(groups, weeks))
+
+    for tag in ("circle", "rect", "polygon"):
+        assert list(_of(root, tag)), f"no marker glyph for {tag}"
+
+    # Each group carries its marker on the rolling line and again on its average rule.
+    # circle and polygon are marker-only tags here (rects also draw bars), so the
+    # count is exactly one average glyph plus one per week.
+    for tag in ("circle", "polygon"):
+        assert len(list(_of(root, tag))) == 1 + len(weeks), tag
+
+
 def test_bars_track_each_group_not_a_club_total():
     """A bar is one group's week. Summing the groups into a club tally is forbidden."""
     weeks = _weeks([True, True])
