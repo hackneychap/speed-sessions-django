@@ -630,6 +630,18 @@ def session_list_view(request):
     today = timezone.now().date()
     is_manager = request.user in community.managers.all()
 
+    view = request.GET.get('view', 'agenda')
+    if view == 'history':
+        from .analytics import build_history
+        history = build_history(community)
+        return render(request, 'session_planner/session_history.html', {
+            'community': community,
+            'is_manager': is_manager,
+            'tab': 'history',
+            'history': history,
+            'today': today,
+        })
+
     # 1. Fetch upcoming Sessions
     sessions = Session.objects.filter(community=community, date__gte=today).order_by('date')
     
@@ -674,7 +686,8 @@ def session_list_view(request):
         'horizon_date': horizon_date,
         'today': today,
         'community': community,
-        'is_manager': is_manager
+        'is_manager': is_manager,
+        'tab': 'agenda',
     })
 
 @login_required

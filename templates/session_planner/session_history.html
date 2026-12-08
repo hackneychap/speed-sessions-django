@@ -1,0 +1,91 @@
+{% extends 'workouts/base.html' %}
+
+{% block content %}
+<div class="container mx-auto py-10 px-4 max-w-[1000px]">
+    <div class="mb-8">
+        <div class="text-black font-black uppercase text-[10px] tracking-widest mb-2">{{ community.name }}</div>
+        <h1 class="text-4xl font-black text-black italic uppercase tracking-tighter">Club Record</h1>
+    </div>
+
+    {% include 'session_planner/partials/_agenda_tabs.html' %}
+
+    {% if history.is_empty %}
+        <div class="py-6 text-center border-2 border-dashed border-black mb-8">
+            <p class="text-black font-black uppercase tracking-widest mb-2">NOTHING FILED YET</p>
+            <p class="text-black text-sm">The record starts with the first session you save. Past sessions appear here once their date has passed.</p>
+        </div>
+    {% else %}
+        <!-- Season block -->
+        <div class="border-2 border-black px-3 py-6 mb-8 text-black text-xs uppercase">
+            <div class="font-black tracking-widest mb-2">SEASON TO DATE</div>
+            <div>
+                <span class="font-mono">{{ history.session_count }}</span> <span class="font-black">sessions</span> &middot;
+                <span class="font-mono">{{ history.season_total_km|floatformat:1 }}</span> <span class="font-black">km</span> &middot;
+                <span class="font-mono">{{ history.season_total_minutes }}</span> <span class="font-black">min</span> &middot;
+                <span class="font-mono">{{ history.group_names|length }}</span> <span class="font-black">groups</span>
+            </div>
+            {% if history.mixed_calc_versions %}
+                <div class="font-black mt-4">MIXED ENGINE VERSIONS — figures in this range were computed by more than one version of the load engine.</div>
+            {% endif %}
+        </div>
+
+        <!-- Month tables -->
+        <div class="space-y-12">
+            {% for month in history.months %}
+                <div class="overflow-x-auto">
+                    <table class="w-full" style="border-collapse: collapse">
+                        <caption class="text-left text-black font-black uppercase tracking-widest text-sm mb-2">{{ month.label }}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="text-left text-black text-xs font-black uppercase tracking-widest px-3 py-2 border-b border-black">Date</th>
+                                <th scope="col" class="text-left text-black text-xs font-black uppercase tracking-widest px-3 py-2 border-b border-black">Session</th>
+                                {% for name in history.group_names %}
+                                    <th scope="col" class="text-right text-black text-xs font-black uppercase tracking-widest px-3 py-2 border-b border-black">{{ name }}<br><span class="text-[9px] font-bold opacity-50">TSS · km · min</span></th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in month.sessions %}
+                                <tr class="border-b border-black">
+                                    <td class="text-black text-xs font-bold uppercase px-3 py-2">{{ row.session.date|date:"D d M" }}</td>
+                                    <td class="text-black font-bold px-3 py-2"><a href="{% url 'session-detail' row.session.id %}">{{ row.session.title }}</a></td>
+                                    {% for cell in row.cells %}
+                                        <td class="text-black text-right text-xs px-3 py-2">
+                                            {% if cell is None %}
+                                                <span class="opacity-50">—</span>
+                                            {% else %}
+                                                <span class="font-mono">{{ cell.tss }} · {{ cell.km|floatformat:1 }} · {{ cell.minutes }}</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-t border-black">
+                                <td class="px-3 py-2"></td>
+                                <td class="text-black text-xs font-black uppercase tracking-widest px-3 py-2">TOTAL</td>
+                                {% for total in month.group_totals %}
+                                    <td class="text-black text-right text-xs px-3 py-2">
+                                        {% if total is None %}
+                                            <span class="opacity-50">—</span>
+                                        {% else %}
+                                            <span class="font-mono">{{ total.tss }} · {{ total.km|floatformat:1 }} · {{ total.minutes }}</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Honesty block -->
+    <div class="border-2 border-dashed border-black px-3 py-6 mt-4 text-black">
+        <div class="font-black uppercase tracking-widest text-xs mb-2">WHAT THE RECORD CAN'T SAY</div>
+        <p class="text-sm">Every figure here is what a coach filed, not what happened. Nothing records attendance, cancellations or whether a session ran — a rained-off Tuesday still counts the same.</p>
+    </div>
+</div>
+{% endblock %}
