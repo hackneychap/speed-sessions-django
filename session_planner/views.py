@@ -642,6 +642,39 @@ def session_list_view(request):
             'today': today,
         })
 
+    if view == 'load':
+        if not is_manager:
+            return redirect(f"{reverse('session-list')}?view=history")
+        from .analytics import build_weekly_load
+        from workouts.charting import load_chart
+        load = build_weekly_load(community)
+        span = (
+            f"{load.weeks[0].monday:%d %b %Y} to "
+            f"{load.weeks[-1].monday + timedelta(days=6):%d %b %Y}"
+        )
+        averages = ", ".join(
+            f"{group.group} {group.average_tss:.1f}" for group in load.groups
+        ) or "no groups planned in this range"
+        charts = {
+            'tss': load_chart(load.groups, load.weeks, metric='tss',
+                              title='Rolling four-week TSS',
+                              desc=f"Weekly TSS bars and rolling four-week TSS lines from {span}; own averages per session week: {averages}."),
+            'km': load_chart(load.groups, load.weeks, metric='km', height=140,
+                             title='Weekly distance',
+                             desc=f"Weekly distance in km from {span}; a notch marks a week with no session."),
+            'minutes': load_chart(load.groups, load.weeks, metric='minutes', height=140,
+                                  title='Weekly active minutes',
+                                  desc=f"Weekly active minutes from {span}; a notch marks a week with no session."),
+        }
+        return render(request, 'session_planner/session_load.html', {
+            'community': community,
+            'is_manager': is_manager,
+            'tab': 'load',
+            'load': load,
+            'charts': charts,
+            'today': today,
+        })
+
     # 1. Fetch upcoming Sessions
     sessions = Session.objects.filter(community=community, date__gte=today).order_by('date')
     

@@ -5,4 +5,7 @@
   <a href="{% url 'session-list' %}?view=history"
      class="px-4 py-2 font-black uppercase tracking-widest text-xs {% if tab == 'history' %}bg-black text-white{% else %}bg-white text-black{% endif %}"
      {% if tab == 'history' %}aria-current="page"{% endif %}>Club Record</a>
+  {% if is_manager %}<a href="{% url 'session-list' %}?view=load"
+     class="px-4 py-2 font-black uppercase tracking-widest text-xs {% if tab == 'load' %}bg-black text-white{% else %}bg-white text-black{% endif %}"
+     {% if tab == 'load' %}aria-current="page"{% endif %}>Load Sheet</a>{% endif %}
 </div>
