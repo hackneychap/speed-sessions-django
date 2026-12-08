@@ -16,6 +16,10 @@ class Session(models.Model):
     # Store the base raw structure as JSON
     # This includes the item_types, reps, distances, intensities, rests, block_multipliers
     structure_json = models.JSONField()
+
+    # Bump whenever calculate_tss() or TRAINING_ZONES changes, so seasons mixing
+    # engine versions can be flagged rather than plotted as one series.
+    calc_version = models.IntegerField(default=1)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
